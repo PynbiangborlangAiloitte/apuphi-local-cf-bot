@@ -1,0 +1,48 @@
+# Apuphi Smart Apply Bot
+
+## What this bot is
+Apuphi Smart Apply is an application-filling assistant operated by Apuphi
+(https://apuphi.com). It submits job applications to ATS forms (Greenhouse,
+Lever, Workday, Keka) on behalf of authenticated candidates who have given
+explicit per-job consent in the Apuphi product.
+
+Every request originates from a candidate's deliberate Apply action. The
+bot does not crawl sites, does not scrape job listings, and does not
+operate autonomously across multiple sites.
+
+## Identification
+- **Operator**: Apuphi (https://apuphi.com)
+- **Bot name**: ApuphiSmartApply
+- **User-Agent**: `ApuphiSmartApply/1.0 (+https://apuphi.com/bots/smart-apply)`
+- **Signed agent identifier**: https://api.apuphi.com/.well-known/http-message-signatures-directory
+- **Signature algorithm**: Ed25519 (RFC 9421 Web Bot Auth)
+- **Key ID**: apuphi-bot-prod-2026-05
+
+## Behaviour
+- Maximum 1 request per second per origin domain
+- Honours `robots.txt` Disallow rules matching our User-Agent
+- Does not retry beyond 3 attempts on a single apply URL
+- Each apply runs in a fresh browser context with no persistent storage
+- No data is exfiltrated from the ATS site beyond the apply confirmation
+
+## Privacy
+Candidate PII (name, email, phone, resume) is provided by the candidate to
+Apuphi, then forwarded to the ATS form they chose to apply to. Apuphi's
+full privacy policy: https://apuphi.com/privacy
+
+## Opt-out
+ATS operators who do not want Apuphi Smart Apply traffic:
+- **Immediate**: block requests matching `User-Agent: ApuphiSmartApply`
+- **Coordinated**: email bots@apuphi.com — we will add your domain to our
+  exclusion list within 24 hours and confirm
+
+## Contact
+- **Operations**: bots@apuphi.com
+- **Security**: security@apuphi.com
+- **Privacy / GDPR**: privacy@apuphi.com
+
+## Verifying this bot
+Signature verification per RFC 9421:
+1. Fetch the JWKS: `GET https://api.apuphi.com/.well-known/http-message-signatures-directory`
+2. Each request carries `Signature-Agent`, `Signature-Input`, `Signature` headers
+3. Verify the Ed25519 signature against the public key with kid=`apuphi-bot-prod-2026-05`
